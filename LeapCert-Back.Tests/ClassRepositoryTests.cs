@@ -347,6 +347,23 @@ public class ClassRepositoryTests
     }
 
     [Fact]
+    public async Task GetStudentProgressAlertsAsync_ReturnsAlert_OnFifthCalendarDayWithoutProgress()
+    {
+        using var context = BuildContext();
+        SeedCourseWithTeacher(context, courseId: 10, teacherId: 1);
+        SeedCourseConnection(context, courseId: 10, userId: 2, creatorId: 1, connectedAt: DateTime.UtcNow.Date.AddDays(-5).AddHours(23));
+        SeedLearningPathItems(context, courseId: 10, count: 2);
+        var repository = BuildRepository(context);
+
+        var result = await repository.GetStudentProgressAlertsAsync(2);
+
+        var success = Assert.IsType<SuccessResponse<List<CourseProgressAlertDto>>>(result);
+        var alert = Assert.Single(success.Data);
+        Assert.Equal(10, alert.codigo_curso);
+        Assert.Equal(5, alert.dias_sem_evolucao);
+    }
+
+    [Fact]
     public async Task GetStudentProgressAlertsAsync_DoesNotReturnAlert_WhenCourseIsCompleted()
     {
         using var context = BuildContext();

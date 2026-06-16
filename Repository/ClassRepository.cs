@@ -967,13 +967,13 @@ public class ClassRepository : IClassRepository
 
     private static bool ShouldShowProgressAlert(CourseProgressAlert alert, DateTime now)
     {
-        if ((now - alert.ultima_evolucao_em).TotalDays < ProgressAlertDelayDays)
+        if (DaysBetween(alert.ultima_evolucao_em, now) < ProgressAlertDelayDays)
         {
             return false;
         }
 
         return alert.ultima_exibicao_em == null
-            || (now - alert.ultima_exibicao_em.Value).TotalDays >= ProgressAlertDelayDays;
+            || DaysBetween(alert.ultima_exibicao_em.Value, now) >= ProgressAlertDelayDays;
     }
 
     private static DateTime GetInitialProgressAlertBaseline(DateTime connectedAt, int currentProgress, DateTime? lastProgressEvent)
@@ -988,7 +988,7 @@ public class ClassRepository : IClassRepository
 
     private static CourseProgressAlertDto ToCourseProgressAlertDto(CourseProgressAlert alert, string courseName, int currentProgress, DateTime now)
     {
-        var daysWithoutProgress = Math.Max(0, (int)Math.Floor((now - alert.ultima_evolucao_em).TotalDays));
+        var daysWithoutProgress = Math.Max(0, DaysBetween(alert.ultima_evolucao_em, now));
 
         return new CourseProgressAlertDto
         {
@@ -1001,6 +1001,11 @@ public class ClassRepository : IClassRepository
             ultima_exibicao_em = alert.ultima_exibicao_em,
             mensagem = $"Você está há {daysWithoutProgress} dias sem evoluir em \"{courseName}\". Continue o curso para manter seu progresso.",
         };
+    }
+
+    private static int DaysBetween(DateTime start, DateTime end)
+    {
+        return (end.Date - start.Date).Days;
     }
 
     private static int CalculateProgress(int totalItems, int completedItems)
